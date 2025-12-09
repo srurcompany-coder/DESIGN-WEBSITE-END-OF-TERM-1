@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Source Finder | Where to Download Games</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Customizing Tailwind to match the dark blue background request and use the Inter font
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Deep, cinematic dark blue background
+                        'site-bg': '#0B1525',
+                        // A slightly lighter shade for cards and sidebar
+                        'card-bg': '#172A42',
+                        // Accent color for buttons and links
+                        'primary': '#3B82F6',
+                        'primary-dark': '#2563EB',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ensuring smooth transitions for hover effects */
+        .transition-colors {
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        /* Custom scrollbar styling for a cleaner look */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #0B1525;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #3B82F6;
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #2563EB;
+        }
+    </style>
+</head>
+
+<body class="bg-site-bg text-gray-100 font-sans">
+
+    <!-- Hardcoded Game Data (Simulating a database) -->
+    <script>
+        // NOTE: In a real application, this data would be fetched from a server API.
+        const GAMES_DATA = [
+            {
+                name: "Cyberpunk 2077",
+                logoUrl: "https://placehold.co/60x60/FCD34D/000000?text=CP",
+                downloadSources: ["Steam", "Epic Games Store", "GOG"],
+                about: "A 2020 action role-playing video game set in Night City, an open world megalopolis obsessed with power, glamour, and body modification. Age Rating: Mature (18+).",
+                tags: ["rpg", "shooter", "open world"]
+            },
+            {
+                name: "Apex Legends",
+                logoUrl: "https://placehold.co/60x60/EF4444/FFFFFF?text=AL",
+                downloadSources: ["Steam", "EA App", "PlayStation Store", "Xbox Store"],
+                about: "A free-to-play battle royale game where legendary competitors fight for fame and fortune on the fringes of the Frontier. Age Rating: Teen (16+).",
+                tags: ["battle royale", "shooter", "multiplayer"]
+            },
+            {
+                name: "Forza Horizon 5",
+                logoUrl: "https://placehold.co/60x60/84CC16/FFFFFF?text=FH5",
+                downloadSources: ["Microsoft Store", "Steam", "Xbox Store"],
+                about: "A thrilling, open-world racing adventure set in the vibrant and ever-evolving landscapes of Mexico. Age Rating: Everyone (3+).",
+                tags: ["racing", "open world", "simulation"]
+            },
+            {
+                name: "Baldur's Gate 3",
+                logoUrl: "https://placehold.co/60x60/A78BFA/FFFFFF?text=BG3",
+                downloadSources: ["Steam", "GOG", "PlayStation Store"],
+                about: "An RPG based on the Dungeons & Dragons tabletop system, offering deep character customization and narrative choices. Age Rating: Mature (18+).",
+                tags: ["rpg", "fantasy", "strategy"]
+            },
+            {
+                name: "The Sims 4",
+                logoUrl: "https://placehold.co/60x60/38BDF8/FFFFFF?text=TS4",
+                downloadSources: ["EA App", "Steam", "Microsoft Store"],
+                about: "A life simulation game where you create and control people (Sims), build houses, and manage their daily lives. Age Rating: Teen (12+).",
+                tags: ["simulation", "life", "casual"]
+            },
+            {
+                name: "Elden Ring",
+                logoUrl: "https://placehold.co/60x60/1E293B/FFFFFF?text=ER",
+                downloadSources: ["Steam", "PlayStation Store", "Xbox Store"],
+                about: "An action RPG set in the Lands Between, a huge dark fantasy world. Known for challenging combat and exploration. Age Rating: Mature (16+).",
+                tags: ["rpg", "action", "fantasy"]
+            },
+            {
+                name: "Minecraft",
+                logoUrl: "https://placehold.co/60x60/4ADE80/000000?text=MC",
+                downloadSources: ["Microsoft Store", "Google Play", "App Store", "PlayStation Store", "Xbox Store"],
+                about: "A sandbox video game where players explore a blocky, procedural 3D world, and can discover and extract raw materials, craft tools, and build structures. Age Rating: Everyone (7+).",
+                tags: ["sandbox", "survival", "building"]
+            },
+            {
+                name: "Grand Theft Auto V",
+                logoUrl: "https://placehold.co/60x60/F97316/FFFFFF?text=GTA",
+                downloadSources: ["Steam", "Epic Games Store", "Rockstar Launcher"],
+                about: "An action-adventure game played from either a third-person or first-person perspective, focusing on three protagonists in the state of San Andreas. Age Rating: Mature (18+).",
+                tags: ["action", "open world", "adventure"]
+            },
+            {
+                name: "Valorant",
+                logoUrl: "https://placehold.co/60x60/EAB308/000000?text=VL",
+                downloadSources: ["Riot Games Client"],
+                about: "A free-to-play tactical first-person hero shooter developed and published by Riot Games, featuring 5v5 action. Age Rating: Teen (16+).",
+                tags: ["shooter", "esports", "tactical"]
+            },
+            {
+                name: "Stardew Valley",
+                logoUrl: "https://placehold.co/60x60/22C55E/FFFFFF?text=SDV",
+                downloadSources: ["Steam", "GOG", "Nintendo Switch Store", "Google Play", "App Store"],
+                about: "An open-ended country-life RPG where you've inherited your grandfather's old farm plot. You can turn your overgrown fields into a lively farm. Age Rating: Everyone (10+).",
+                tags: ["rpg", "simulation", "farming", "indie"]
+            },
+            {
+                name: "Hogwarts Legacy",
+                logoUrl: "https://placehold.co/60x60/7C3AED/FFFFFF?text=HL",
+                downloadSources: ["Steam", "Epic Games Store", "PlayStation Store", "Xbox Store"],
+                about: "An immersive, open-world action RPG set in the 1800s wizarding world. Explore and discover fantastic beasts, customize your character, and master spells. Age Rating: Teen (12+).",
+                tags: ["rpg", "fantasy", "open world"]
+            },
+            {
+                name: "Call of Duty: Warzone",
+                logoUrl: "https://placehold.co/60x60/000000/FFFFFF?text=WZ",
+                downloadSources: ["Battle.net", "PlayStation Store", "Xbox Store"],
+                about: "A free-to-play battle royale first-person shooter that supports 150 players in a single match. Age Rating: Mature (18+).",
+                tags: ["shooter", "battle royale", "multiplayer"]
+            },
+            {
+                name: "Rocket League",
+                logoUrl: "https://placehold.co/60x60/1D4ED8/FFFFFF?text=RL",
+                downloadSources: ["Epic Games Store", "PlayStation Store", "Xbox Store", "Nintendo Switch Store"],
+                about: "A high-powered hybrid of arcade-style soccer and vehicular chaos with easy-to-understand controls and fluid, physics-driven competition. Age Rating: Everyone (3+).",
+                tags: ["sports", "racing", "multiplayer"]
+            },
+            {
+                name: "Dota 2",
+                logoUrl: "https://placehold.co/60x60/EF4444/FFFFFF?text=D2",
+                downloadSources: ["Steam"],
+                about: "A multiplayer online battle arena (MOBA) game in which two teams of five players compete to collectively destroy a large ancient structure defended by the opposing team. Age Rating: Teen (13+).",
+                tags: ["moba", "strategy", "esports"]
+            },
+            {
+                name: "The Witcher 3: Wild Hunt",
+                logoUrl: "https://placehold.co/60x60/6B7280/FFFFFF?text=TW3",
+                downloadSources: ["Steam", "GOG", "Epic Games Store", "PlayStation Store", "Xbox Store"],
+                about: "A story-driven, open world RPG set in a morally indifferent fantasy universe. You are Geralt of Rivia, a monster hunter for hire. Age Rating: Mature (18+).",
+                tags: ["rpg", "open world", "fantasy"]
+            },
+            {
+                name: "Genshin Impact",
+                logoUrl: "https://placehold.co/60x60/EC4899/FFFFFF?text=GI",
+                downloadSources: ["Epic Games Store", "PlayStation Store", "App Store", "Google Play"],
+                about: "An open-world action RPG that takes place in the world of Teyvat. It features an element-based combat system and deep character roster. Age Rating: Teen (13+).",
+                tags: ["rpg", "open world", "gacha"]
+            },
+            {
+                name: "Terraria",
+                logoUrl: "https://placehold.co/60x60/475569/FFFFFF?text=T",
+                downloadSources: ["Steam", "GOG", "Google Play", "App Store", "Nintendo Switch Store"],
+                about: "Explore, discover, craft, build, and fight the most formidable foes in this 2D pixel-art sandbox adventure. Age Rating: Teen (12+).",
+                tags: ["sandbox", "adventure", "building", "indie"]
+            },
+            {
+                name: "No Man's Sky",
+                logoUrl: "https://placehold.co/60x60/10B981/FFFFFF?text=NMS",
+                downloadSources: ["Steam", "PlayStation Store", "Xbox Store"],
+                about: "A game of exploration and survival in an infinite procedurally generated universe. It features trading, combat, and multiplayer. Age Rating: Teen (12+).",
+                tags: ["space", "survival", "exploration"]
+            },
+            {
+                name: "Counter-Strike 2",
+                logoUrl: "https://placehold.co/60x60/F97316/FFFFFF?text=CS2",
+                downloadSources: ["Steam"],
+                about: "The ultimate competitive first-person shooter experience, building upon two decades of Counter-Strike history. Age Rating: Mature (18+).",
+                tags: ["shooter", "esports", "tactical"]
+            },
+            {
+                name: "FIFA 25 (Mock)",
+                logoUrl: "https://placehold.co/60x60/3B82F6/FFFFFF?text=F25",
+                downloadSources: ["EA App", "PlayStation Store", "Xbox Store"],
+                about: "The latest installment in the world's most popular football simulation game series. Build your dream team and compete globally. Age Rating: Everyone (3+).",
+                tags: ["sports", "simulation", "multiplayer"]
+            },
+            {
+                name: "Red Dead Redemption 2",
+                logoUrl: "https://placehold.co/60x60/5B21B6/FFFFFF?text=RDR2",
+                downloadSources: ["Steam", "Epic Games Store", "Rockstar Launcher", "PlayStation Store", "Xbox Store"],
+                about: "An epic tale of life in America at the dawn of the modern age. Arthur Morgan and the Van der Linde gang are forced to flee. Age Rating: Mature (18+).",
+                tags: ["action", "open world", "western"]
+            },
+            // --- NEW GAMES ADDED ---
+            {
+                name: "Diablo IV",
+                logoUrl: "https://placehold.co/60x60/F59E0B/FFFFFF?text=D4",
+                downloadSources: ["Battle.net", "PlayStation Store", "Xbox Store"],
+                about: "A dark, action RPG where you slay demons, explore Sanctuary, and hunt down Lilith, the Daughter of Hatred. Age Rating: Mature (18+).",
+                tags: ["rpg", "action", "fantasy", "hack and slash"]
+            },
+            {
+                name: "Ghost of Tsushima",
+                logoUrl: "https://placehold.co/60x60/4B5563/FFFFFF?text=GoT",
+                downloadSources: ["Steam", "PlayStation Store", "Epic Games Store"],
+                about: "An open-world action-adventure game set in feudal Japan. Play as Jin Sakai, the last samurai, fighting against the Mongol invasion. Age Rating: Mature (17+).",
+                tags: ["action", "open world", "adventure", "samurai"]
+            },
+            {
+                name: "The Legend of Zelda: TOTK",
+                logoUrl: "https://placehold.co/60x60/34D399/000000?text=Zelda",
+                downloadSources: ["Nintendo Switch Store"],
+                about: "Explore the vast lands and skies of Hyrule in the sequel to Breath of the Wild. Utilize Link's new abilities to solve puzzles and explore. Age Rating: Everyone (10+).",
+                tags: ["adventure", "rpg", "open world", "nintendo"]
+            },
+            {
+                name: "Starfield",
+                logoUrl: "https://placehold.co/60x60/6366F1/FFFFFF?text=SF",
+                downloadSources: ["Steam", "Microsoft Store", "Xbox Store"],
+                about: "The first new universe in 25 years from Bethesda Game Studios, creators of The Elder Scrolls V: Skyrim and Fallout 4. Explore the cosmos. Age Rating: Mature (17+).",
+                tags: ["rpg", "space", "exploration", "sci-fi"]
+            },
+            {
+                name: "Final Fantasy XIV",
+                logoUrl: "https://placehold.co/60x60/9333EA/FFFFFF?text=FF14",
+                downloadSources: ["Steam", "PlayStation Store", "Square Enix Store"],
+                about: "A critically acclaimed MMORPG set in the world of Eorzea. Join a global community and experience an epic, evolving story. Age Rating: Teen (16+).",
+                tags: ["mmorpg", "fantasy", "multiplayer", "rpg"]
+            },
+            {
+                name: "Overwatch 2",
+                logoUrl: "https://placehold.co/60x60/FF9900/000000?text=OW2",
+                downloadSources: ["Battle.net", "Steam", "PlayStation Store", "Xbox Store", "Nintendo Switch Store"],
+                about: "A free-to-play, constantly evolving team-based shooter set in an optimistic future where every match is the ultimate 5v5 battlefield. Age Rating: Teen (13+).",
+                tags: ["shooter", "multiplayer", "hero shooter"]
+            },
+            {
+                name: "Monster Hunter World",
+                logoUrl: "https://placehold.co/60x60/57534F/FFFFFF?text=MHW",
+                downloadSources: ["Steam", "PlayStation Store", "Xbox Store"],
+                about: "Track down and hunt massive monsters in a new world, either solo or with up to three friends. Use resources from fallen foes to craft new gear. Age Rating: Teen (16+).",
+                tags: ["action", "rpg", "multiplayer"]
+            },
+            {
+                name: "Slay the Spire",
+                logoUrl: "https://placehold.co/60x60/FACC15/000000?text=STS",
+                downloadSources: ["Steam", "GOG", "Google Play", "App Store", "Nintendo Switch Store"],
+                about: "A fusion of deckbuilding card game and roguelike video game. Create a unique deck, encounter strange creatures, and discover relics of immense power. Age Rating: Everyone (10+).",
+                tags: ["card game", "roguelike", "indie", "strategy"]
+            },
+            {
+                name: "Hollow Knight",
+                logoUrl: "https://placehold.co/60x60/1E40AF/FFFFFF?text=HK",
+                downloadSources: ["Steam", "GOG", "Nintendo Switch Store", "PlayStation Store", "Xbox Store"],
+                about: "A challenging 2D action-adventure game in the vast, interconnected world of Hallownest. It features beautiful hand-drawn visuals and precise controls. Age Rating: Everyone (10+).",
+                tags: ["platformer", "metroidvania", "indie", "adventure"]
+            },
+            {
+                name: "Animal Crossing: New Horizons",
+                logoUrl: "https://placehold.co/60x60/10B981/000000?text=ACNH",
+                downloadSources: ["Nintendo Switch Store"],
+                about: "Escape to a deserted island and create your own paradise as you explore, customize, and build your community from scratch. Age Rating: Everyone (3+).",
+                tags: ["simulation", "life", "casual", "nintendo"]
+            },
+            {
+                name: "Doom Eternal",
+                logoUrl: "https://placehold.co/60x60/DC2626/FFFFFF?text=DE",
+                downloadSources: ["Steam", "Bethesda Launcher", "PlayStation Store", "Xbox Store"],
+                about: "The ultimate power fantasy is here. Become the Doom Slayer and fight hell's armies across dimensions in this fast-paced, visceral first-person shooter. Age Rating: Mature (18+).",
+                tags: ["shooter", "action", "demon", "fps"]
+            }
+        ];
+        
+        // --- Core Application Logic ---
+
+        // Function to sanitize text for URL
+        const encodeText = (text) => encodeURIComponent(text).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16));
+
+        // Function to filter games based on search input
+        function filterGames(query) {
+            const normalizedQuery = query.toLowerCase().trim();
+            if (!normalizedQuery) {
+                return GAMES_DATA;
+            }
+            return GAMES_DATA.filter(game => 
+                game.name.toLowerCase().includes(normalizedQuery) || 
+                game.tags.some(tag => tag.includes(normalizedQuery))
+            );
+        }
+
+        // Function to update suggestions in the search bar
+        function updateSuggestions(query) {
+            const suggestionsEl = document.getElementById('search-suggestions');
+            const normalizedQuery = query.toLowerCase().trim();
+            suggestionsEl.innerHTML = '';
+            
+            if (normalizedQuery.length < 2) {
+                suggestionsEl.classList.add('hidden');
+                return;
+            }
+
+            const suggestedGames = filterGames(normalizedQuery).slice(0, 5); // Limit to 5 suggestions
+            
+            if (suggestedGames.length > 0) {
+                suggestedGames.forEach(game => {
+                    const li = document.createElement('li');
+                    li.className = 'p-2 cursor-pointer hover:bg-primary/20 rounded-lg transition-colors';
+                    li.textContent = game.name;
+                    li.onclick = () => {
+                        document.getElementById('search-input').value = game.name;
+                        filterAndRender(game.name);
+                        suggestionsEl.classList.add('hidden');
+                    };
+                    suggestionsEl.appendChild(li);
+                });
+                suggestionsEl.classList.remove('hidden');
+            } else {
+                suggestionsEl.classList.add('hidden');
+            }
+        }
+
+        // Combined function for search and rendering
+        function filterAndRender(query) {
+            const filtered = filterGames(query);
+            renderGameList(filtered, 'game-list');
+        }
+
+        // Renders the list and attaches it to the correct container based on the active view
+        function renderGameList(games, containerId) {
+            const listContainer = document.getElementById(containerId);
+            
+            if (!listContainer) return; 
+
+            listContainer.innerHTML = ''; // Clear existing content
+
+            if (games.length === 0) {
+                listContainer.innerHTML = '<div class="col-span-full p-8 text-center text-gray-400">No games found matching your search criteria.</div>';
+                return;
+            }
+
+            games.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'bg-card-bg p-6 rounded-xl shadow-lg hover:shadow-primary/30 transition-shadow duration-300 transform hover:-translate-y-0.5';
+                
+                // Construct download sources list
+                const sourcesHtml = game.downloadSources.map(source => `
+                    <span class="inline-block bg-primary/20 text-primary-dark text-sm font-semibold px-3 py-1 rounded-full mr-2 mb-2">
+                        ${source}
+                    </span>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center mb-4">
+                        <img src="${game.logoUrl}" alt="${game.name} Logo" class="w-16 h-16 rounded-lg mr-4 border-2 border-primary/50" onerror="this.onerror=null;this.src='https://placehold.co/60x60/1E293B/FFFFFF?text=Game';"/>
+                        <h2 class="text-2xl font-bold text-white">${game.name}</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Download Sources Section (Always Open) -->
+                        <div class="border-b border-gray-700 pb-4">
+                            <h3 class="text-lg font-semibold mb-2 text-primary">Download Sources:</h3>
+                            <div class="flex flex-wrap">
+                                ${sourcesHtml}
+                            </div>
+                        </div>
+
+                        <!-- About Section (Always Open) -->
+                        <div>
+                            <h3 class="text-lg font-semibold mb-2 text-primary">About This Game:</h3>
+                            <p class="text-gray-300 leading-relaxed text-sm">
+                                ${game.about}
+                            </p>
+                        </div>
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+
+        // Renders the list and attaches it to the correct container based on the active view
+        function renderContent() {
+            const isSearchActive = !document.getElementById('search-section').classList.contains('hidden');
+            
+            if (isSearchActive) {
+                // If on Search section, filter and render the result
+                filterAndRender(document.getElementById('search-input').value);
+            } else {
+                // If on Games section, render the full list
+                renderGameList(GAMES_DATA, 'game-list-full');
+            }
+        }
+        
+        // Navigation logic
+        function navigate(sectionId) {
+            const sections = ['search-section', 'games-section', 'support-section'];
+            sections.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.classList.add('hidden');
+                }
+            });
+            
+            const activeSection = document.getElementById(sectionId);
+            if (activeSection) {
+                activeSection.classList.remove('hidden');
+            }
+            
+            // Highlight active sidebar item
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                if (item.getAttribute('data-section') === sectionId) {
+                    item.classList.add('bg-primary/20', 'border-primary');
+                    item.classList.remove('border-transparent');
+                } else {
+                    item.classList.remove('bg-primary/20', 'border-primary');
+                    item.classList.add('border-transparent');
+                }
+            });
+
+            // Re-render content when navigation changes
+            renderContent();
+        }
+
+        // Initialization on window load
+        window.onload = function() {
+            // Set up search event listeners
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', (e) => {
+                updateSuggestions(e.target.value);
+                filterAndRender(e.target.value);
+            });
+            searchInput.addEventListener('blur', () => {
+                 // Hide suggestions after a small delay to allow click events to register
+                 setTimeout(() => document.getElementById('search-suggestions').classList.add('hidden'), 200);
+            });
+            searchInput.addEventListener('focus', (e) => {
+                // Show suggestions if there is text
+                if (e.target.value.length >= 2) {
+                    updateSuggestions(e.target.value);
+                }
+            });
+
+            // Default view is the Games list
+            navigate('games-section');
+        };
+
+    </script>
+
+
+    <div class="flex min-h-screen">
+        
+        <!-- Sidebar Navigation (Fixed on desktop, adapts for mobile) -->
+        <aside class="w-full md:w-72 bg-card-bg p-6 flex flex-col space-y-6 shadow-2xl md:min-h-screen">
+            
+            <!-- Site Logo/Title -->
+            <div class="text-3xl font-extrabold tracking-wider text-primary border-b border-gray-700 pb-4 mb-4">
+                <span class="text-4xl">🎮</span> SOURCE FINDER
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex flex-col space-y-3">
+                
+                <!-- Search Section Link (BIGGER) -->
+                <button onclick="navigate('search-section')" data-section="search-section" class="nav-item flex items-center p-4 rounded-xl font-semibold text-xl text-gray-200 transition-colors border-l-4 border-transparent hover:bg-primary/10">
+                    <svg class="w-7 h-7 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    Search
+                </button>
+
+                <!-- Games Section Link (BIGGER) -->
+                <button onclick="navigate('games-section')" data-section="games-section" class="nav-item flex items-center p-4 rounded-xl font-semibold text-xl text-gray-200 transition-colors border-l-4 border-transparent hover:bg-primary/10">
+                    <svg class="w-7 h-7 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 100 4m-2-4a2 2 0 114 0m-2 4a2 2 0 100 4m-2-4a2 2 0 114 0"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21v-2a4 4 0 00-4-4H9a4 4 0 00-4 4v2"></path></svg>
+                    Games
+                </button>
+
+                <!-- Support Section Link (BIGGER) -->
+                <button onclick="navigate('support-section')" data-section="support-section" class="nav-item flex items-center p-4 rounded-xl font-semibold text-xl text-gray-200 transition-colors border-l-4 border-transparent hover:bg-primary/10">
+                    <svg class="w-7 h-7 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 4.95l3.536 3.536M9.899 9.899l4.95 4.95M7.757 16.243l3.536 3.536m-4.95-4.95l3.536 3.536m-4.95-4.95l3.536 3.536"></path></svg>
+                    Support
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area (The "Middle") -->
+        <main class="flex-1 p-6 md:p-10 custom-scroll overflow-y-auto">
+
+            <!-- 1. Search Section -->
+            <section id="search-section" class="hidden">
+                <h1 class="text-4xl font-extrabold mb-6 text-white">Find Your Game Source</h1>
+                <p class="text-gray-400 mb-8">Type the name of a game below. The results will dynamically appear below the search bar.</p>
+                
+                <div class="relative max-w-lg">
+                    <input type="text" id="search-input" placeholder="Search for any game... (e.g., Elden Ring)" 
+                           class="w-full p-4 pl-12 rounded-xl bg-card-bg border border-gray-700 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all duration-300 text-lg">
+                    
+                    <svg class="w-6 h-6 absolute left-3 top-1/2 transform -translate-y-1/2 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+
+                    <!-- Autocomplete Suggestions (Simulated) -->
+                    <ul id="search-suggestions" class="absolute z-10 w-full mt-2 bg-card-bg border border-gray-700 rounded-xl shadow-xl hidden p-2">
+                        <!-- Suggestions will be inserted here by JavaScript -->
+                    </ul>
+                </div>
+                
+                <h2 class="text-3xl font-bold mt-12 mb-6 border-b border-gray-700 pb-3 text-primary">Filtered Results</h2>
+                <!-- Game List for Search Results -->
+                <div id="game-list" class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                    <!-- Games are rendered here by JS -->
+                </div>
+            </section>
+
+            <!-- 2. Games Section (Default view) -->
+            <section id="games-section" class="">
+                <h1 class="text-4xl font-extrabold mb-8 text-white">All Games Directory (32+ Titles!)</h1>
+                <p class="text-gray-400 mb-10">Browse the extensive list below to find where you can download your favorite titles.</p>
+                
+                <!-- Full Games List -->
+                <div id="game-list-full" class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                    <!-- The renderContent function targets this ID on games-section activation -->
+                </div>
+            </section>
+
+            <!-- 3. Support Section -->
+            <section id="support-section" class="hidden max-w-xl p-8 bg-card-bg rounded-xl shadow-xl">
+                <h1 class="text-4xl font-extrabold mb-6 text-primary">Need Help?</h1>
+                <p class="text-gray-300 mb-8">
+                    If you are experiencing any issues with the website or have suggestions, you can contact our support team directly via WhatsApp. Click the button below to start a chat.
+                </p>
+
+                <!-- Support Button (Classic Style) -->
+                <a 
+                    href="https://wa.me/243907266725?text=Hi%20I%27m%20having%20an%20issue%20with%20the%20website%20can%20you%20help%3F" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    class="transition-all duration-300 inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary focus:ring-offset-site-bg classic-button"
+                >
+                    <!-- WhatsApp Icon (Inline SVG) -->
+                    <svg class="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.2 21.78L7.26 20.53C8.71 21.31 10.33 21.72 12.04 21.72C17.5 21.72 21.95 17.27 21.95 11.81C21.95 6.35 17.5 2 12.04 2ZM17.13 16.48C16.94 16.84 16.08 17.31 15.68 17.39C15.29 17.47 14.89 17.49 14.48 17.37C12.38 16.45 10.97 15.71 9.53 14.05C8.34 12.69 7.42 11.08 7.02 10.68C6.63 10.29 6.27 9.87 6.27 9.87C6.08 9.51 6.2 9.07 6.47 8.76C6.73 8.44 7.08 8.13 7.33 7.84C7.57 7.55 7.82 7.28 8.1 7.03C8.28 6.88 8.45 6.74 8.65 6.64C8.84 6.54 9.04 6.5 9.24 6.5C9.44 6.5 9.61 6.54 9.77 6.7C9.93 6.86 10.13 7.08 10.27 7.28C10.42 7.48 10.58 7.7 10.74 7.91C10.9 8.12 11.03 8.28 11.19 8.52C11.35 8.76 11.48 8.89 11.66 9.17C11.84 9.46 11.96 9.71 12.12 9.94C12.28 10.17 12.39 10.37 12.55 10.57C12.71 10.77 12.91 10.95 13.1 11.08C13.29 11.22 13.48 11.33 13.68 11.45C13.88 11.57 14.08 11.68 14.28 11.78C14.47 11.88 14.67 11.97 14.86 12.06C15.06 12.16 15.26 12.25 15.45 12.34C15.65 12.44 15.83 12.53 15.99 12.62C16.15 12.71 16.3 12.78 16.44 12.87C16.58 12.95 16.69 13.04 16.83 13.12C16.97 13.2 17.07 13.29 17.15 13.37C17.23 13.45 17.3 13.52 17.37 13.6C17.43 13.68 17.5 13.76 17.56 13.84C17.61 13.92 17.67 14 17.72 14.09C17.77 14.17 17.82 14.26 17.87 14.35C17.91 14.44 17.95 14.53 17.99 14.62C18.03 14.71 18.06 14.8 18.09 14.89C18.12 14.98 18.15 15.07 18.18 15.16C18.2 15.25 18.23 15.34 18.25 15.43C18.27 15.52 18.28 15.61 18.3 15.7C18.31 15.79 18.33 15.88 18.34 15.97C18.34 16.06 18.34 16.15 18.34 16.24C18.34 16.33 18.34 16.42 18.34 16.51C18.34 16.6 18.34 16.69 18.34 16.78Z"/>
+                    </svg>
+                    Contact Support via WhatsApp
+                </a>
+                <p class="mt-4 text-sm text-gray-500">
+                    The pre-filled message is: "Hi I'm having an issue with the website can you help?"
+                </p>
+            </section>
+
+        </main>
+    </div>
+    
+</body>
+</html>
